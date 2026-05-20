@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>[Luna] | Video Editor Portfolio</title>
+  <!-- Google Fonts & Font Awesome 6 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      cursor: none;
+    }
+
+    body {
+      background-color: #0a0a0a;
+      color: #ede6df;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* custom cursor (hidden on touch) */
+    .cursor-dot, .cursor-ring {
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .cursor-dot {
+      width: 6px;
+      height: 6px;
+      background-color: #e67e22;
+    }
+    .cursor-ring {
+      width: 32px;
+      height: 32px;
+      border: 1.5px solid rgba(230, 126, 34, 0.6);
+      transition: 0.1s ease-out;
+    }
+    @media (max-width: 768px) {
+      .cursor-dot, .cursor-ring { display: none; }
+      * { cursor: auto !important; }
+    }
+
+    /* smooth scroll behavior */
+    html { scroll-behavior: smooth; }
+
+    /* sections */
+    section {
+      padding: 80px 5% 100px;
+      position: relative;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    h2 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin-bottom: 48px;
+      letter-spacing: -0.02em;
+      border-left: 5px solid #e67e22;
+      padding-left: 24px;
+    }
+    @media (max-width: 768px) { h2 { font-size: 2rem; padding-left: 16px; } }
+
+    /* hero fullscreen */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 0 5%;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      width: 100%;
+      gap: 40px;
+    }
+    .hero-left {
+      flex: 1.2;
+      min-width: 280px;
+    }
+    .hero-left h1 {
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #e67e22, #cf6400, #f39c12);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+    .hero-tagline {
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: #e67e22;
+      margin-bottom: 20px;
+    }
+    .hero-bio {
+      font-size: 1.1rem;
+      max-width: 550px;
+      margin-bottom: 32px;
+      opacity: 0.85;
+    }
+    .stats-row {
+      display: flex;
+      gap: 40px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    .stat-item h3 { font-size: 2rem; font-weight: 800; color: #e67e22; }
+    .stat-item p { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+    .btn-group {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 14px 32px;
+      border-radius: 40px;
+      font-weight: 600;
+      transition: 0.2s;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 1rem;
+    }
+    .btn-primary {
+      background: #e67e22;
+      color: #0a0a0a;
+      border: none;
+    }
+    .btn-primary:hover {
+      background: #cf6400;
+      transform: scale(1.02);
+      box-shadow: 0 8px 20px rgba(230,126,34,0.3);
+    }
+    .btn-outline {
+      border: 1.5px solid #e67e22;
+      color: #ede6df;
+      background: transparent;
+    }
+    .btn-outline:hover {
+      background: rgba(230,126,34,0.15);
+      transform: scale(1.02);
+    }
+    .hero-profile {
+      flex: 0.6;
+      display: flex;
+      justify-content: center;
+    }
+    .hero-profile img {
+      width: 280px;
+      height: 280px;
+      object-fit: cover;
+      border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+      background: #e67e22;
+      box-shadow: 0 20px 30px -10px rgba(0,0,0,0.5);
+      border: 2px solid rgba(230,126,34,0.3);
+    }
+    @media (max-width: 992px) { .hero-profile { display: none; } }
+
+    /* horizontal infinite scroll */
+    .thumb-scroll-section {
+      background: #0f0f0f;
+      padding: 40px 0;
+    }
+    .scroll-track {
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      cursor: grab;
+      scrollbar-width: none;
+      user-select: none;
+    }
+    .scroll-track::-webkit-scrollbar { display: none; }
+    .scroll-container {
+      display: inline-flex;
+      gap: 24px;
+      padding: 20px 40px;
+    }
+    .thumb-card {
+      width: 280px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #1a1a1a;
+      transition: 0.25s ease;
+      display: inline-block;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+    .thumb-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s;
+    }
+    .thumb-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 20px 30px -5px rgba(230,126,34,0.2);
+      border: 1px solid #e67e22;
+    }
+
+    /* grid for videos */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 30px;
+      margin-top: 20px;
+    }
+    .video-card {
+      background: #111;
+      border-radius: 20px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+    }
+    .video-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 20px 30px -8px rgba(230,126,34,0.3);
+      border: 1px solid rgba(230,126,34,0.6);
+    }
+    .thumbnail-wrapper {
+      position: relative;
+      aspect-ratio: 16/9;
+      background: #000;
+    }
+    .thumbnail-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: 0.3s;
+    }
+    .play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 3rem;
+      color: white;
+      text-shadow: 0 0 10px rgba(0,0,0,0.5);
+      opacity: 0;
+      transition: 0.2s;
+      pointer-events: none;
+    }
+    .video-card:hover .play-icon { opacity: 1; }
+    .video-card:hover .thumbnail-wrapper img { filter: brightness(0.7); }
+    .video-title {
+      padding: 12px;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    /* modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      width: 80%;
+      max-width: 1000px;
+      background: #000;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+    .modal-content iframe {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: none;
+    }
+    .close-modal {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-size: 32px;
+      color: white;
+      cursor: pointer;
+      background: rgba(0,0,0,0.6);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    /* about two column */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px;
+    }
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 24px 0;
+    }
+    .skill-tag {
+      background: #1e1e1e;
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      border-left: 2px solid #e67e22;
+    }
+    .tools-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      margin-top: 24px;
+    }
+    .tool-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .tool-item i { font-size: 2.5rem; color: #e67e22; }
+    .workflow-strip {
+      margin-top: 40px;
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+      border-top: 1px solid #2a2a2a;
+      padding-top: 40px;
+    }
+    .workflow-item { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    @media (max-width: 850px) { .about-grid { grid-template-columns: 1fr; } }
+
+    /* contact form */
+    .contact-wrapper {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+    .contact-form {
+      flex: 1.5;
+      background: #111;
+      padding: 32px;
+      border-radius: 32px;
+    }
+    .contact-info {
+      flex: 1;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 14px;
+      margin: 12px 0;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 16px;
+      color: #ede6df;
+      font-family: inherit;
+    }
+    button[type="submit"] {
+      background: #e67e22;
+      color: #0a0a0a;
+      border: none;
+      padding: 14px 20px;
+      font-weight: 700;
+      border-radius: 40px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 1rem;
+    }
+    .social-icons {
+      display: flex;
+      gap: 24px;
+      margin: 32px 0;
+    }
+    .social-icons a {
+      color: #ede6df;
+      font-size: 1.8rem;
+      transition: 0.2s;
+    }
+    .social-icons a:hover { color: #e67e22; transform: translateY(-3px); }
+    footer {
+      text-align: center;
+      padding: 30px;
+      border-top: 1px solid #222;
+      font-size: 0.85rem;
+    }
+
+    /* fade-up animation class */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+    .fade-up.appear {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor-dot"></div>
+<div class="cursor-ring"></div>
+
+<!-- HERO SECTION -->
+<section class="hero" id="home">
+  <div class="hero-grid">
+    <div class="hero-left">
+      <h1>Luna <span class="gradient-text">[EDITOR TITLE]</span></h1>
+      <div class="hero-tagline">Video Editor & Motion Designer</div>
+      <div class="hero-bio">[BIO] — cinematic storytelling with rhythm & soul. Crafting retention-driven edits for brands & creators over [Two Years] years.</div>
+      <div class="stats-row">
+        <div class="stat-item"><h3>150+</h3><p>PROJECTS</p></div>
+        <div class="stat-item"><h3>42</h3><p>CLIENTS</p></div>
+        <div class="stat-item"><h3>[Two Years]+</h3><p>YEARS</p></div>
+      </div>
+      <div class="btn-group">
+        <a href="#work" class="btn btn-primary">Watch Reel</a>
+        <a href="#contact" class="btn btn-outline">Start Project</a>
+      </div>
+    </div>
+    <div class="hero-profile">
+      <img src="https://placehold.co/400x400/2c2c2c/e67e22?text=PORTRAIT" alt="Luna">
+    </div>
+  </div>
+</section>
+
+<!-- THUMBNAILS HORIZONTAL INFINITE SCROLL (auto + drag) -->
+<div class="thumb-scroll-section" id="thumbnails">
+  <div class="container">
+    <h2>edits showcase</h2>
+    <div class="scroll-track" id="scrollTrack">
+      <div class="scroll-container" id="scrollContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- WORK SECTION: LONG FORM + SHORT FORM -->
+<section id="work">
+  <div class="container">
+    <h2>Long Form Edits</h2>
+    <div id="longFormGrid" class="video-grid fade-up"></div>
+
+    <h2 style="margin-top: 70px;">Short Form Clips</h2>
+    <div id="shortFormGrid" class="video-grid fade-up"></div>
+  </div>
+</section>
+
+<!-- ABOUT SECTION -->
+<section id="about">
+  <div class="container">
+    <h2>about / workflow</h2>
+    <div class="about-grid">
+      <div class="about-left">
+        <p style="margin-bottom: 20px;">I'm Luna — a video editor who believes every frame should breathe. From fast-paced social cuts to cinematic long-form documentaries, my style blends rhythm, emotion, and narrative precision. <br><br> Over [Two Years] years collaborating with YouTube creators and agencies, I've honed a process that prioritizes story above all.</p>
+        <div class="skill-tags">
+          <span class="skill-tag">Story-driven editing</span>
+          <span class="skill-tag">Color grading</span>
+          <span class="skill-tag">Sound design</span>
+          <span class="skill-tag">Motion graphics</span>
+        </div>
+      </div>
+      <div class="about-right">
+        <div class="tools-list">
+          <div class="tool-item"><i class="fab fa-adobe"></i> Premiere Pro</div>
+          <div class="tool-item"><i class="fas fa-cubes"></i> After Effects</div>
+          <div class="tool-item"><i class="fas fa-cube"></i> Blender</div>
+          <div class="tool-item"><i class="fas fa-palette"></i> DaVinci</div>
+          <div class="tool-item"><i class="fas fa-music"></i> Audition</div>
+        </div>
+      </div>
+    </div>
+    <div class="workflow-strip">
+      <div class="workflow-item"><i class="fas fa-bolt" style="color:#e67e22"></i> Fast Delivery</div>
+      <div class="workflow-item"><i class="fas fa-chart-line" style="color:#e67e22"></i> Retention-Driven</div>
+      <div class="workflow-item"><i class="fas fa-tv" style="color:#e67e22"></i> 4K Export</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT + FORM -->
+<section id="contact">
+  <div class="container">
+    <h2>start a project</h2>
+    <div class="contact-wrapper">
+      <div class="contact-form">
+        <form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+          <input type="hidden" name="access_key" value="[WEB3FORMS_KEY]">
+          <input type="text" name="name" placeholder="Your Name" required>
+          <input type="email" name="email" placeholder="Email Address" required>
+          <select name="project_type" required>
+            <option value="">Select project type</option>
+            <option>YouTube Long Form</option>
+            <option>Short Form / Reels</option>
+            <option>Commercial / Brand</option>
+            <option>Other</option>
+          </select>
+          <textarea rows="4" name="message" placeholder="Tell me about your vision..."></textarea>
+          <button type="submit">Send Message <i class="fas fa-paper-plane"></i></button>
+        </form>
+      </div>
+      <div class="contact-info">
+        <p><i class="fas fa-envelope"></i> [demonkinggoku045@gmail.com]</p>
+        <div class="social-icons">
+          <a href="#" target="_blank"><i class="fab fa-youtube"></i></a>
+          <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
+          <a href="#" target="_blank"><i class="fab fa-discord"></i></a>
+        </div>
+        <div style="margin-top: 24px; background:#111; padding:20px; border-radius:24px;">
+          <i class="fas fa-clock"></i> Avg. response: 24h <br>
+          <i class="fas fa-globe"></i> Available worldwide
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    © 2025 [Luna] — Cinematic editing for the modern screen
+  </footer>
+</section>
+
+<!-- MODAL -->
+<div id="videoModal" class="modal">
+  <div class="modal-content">
+    <span class="close-modal">&times;</span>
+    <iframe id="modalIframe" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+  // ---------- LOAD DATA.JSON dynamically ----------
+  let videoData = {
+    thumbnails: ["thumb1.jpg", "thumb2.jpg", "thumb3.jpg", "thumb4.jpg", "thumb5.jpg", "thumb6.jpg"],
+    longForm: ["VIDEO_ID_1", "VIDEO_ID_2", "VIDEO_ID_3", "VIDEO_ID_4"],
+    shortForm: ["VIDEO_ID_5", "VIDEO_ID_6", "VIDEO_ID_7"]
+  };
+
+  // fetch actual data.json (in production, ensure file exists) but also inline fallback for demo
+  fetch('./data.json')
+    .then(res => res.ok ? res.json() : Promise.reject())
+    .then(data => { videoData = data; buildAll(); })
+    .catch(() => { console.warn("data.json not found, using fallback default. Please create data.json"); buildAll(); });
+
+  // DOM elements
+  const longGrid = document.getElementById('longFormGrid');
+  const shortGrid = document.getElementById('shortFormGrid');
+  const scrollContainer = document.getElementById('scrollContainer');
+  const track = document.getElementById('scrollTrack');
+
+  let isDown = false;
+  let startX, scrollLeftVal;
+
+  // Helper: create thumbnail row (infinite loop by duplicating)
+  function buildThumbnails() {
+    if (!scrollContainer || !track) return;
+    const thumbs = videoData.thumbnails || [];
+    if (thumbs.length === 0) {
+      scrollContainer.innerHTML = '<div style="color:gray;">Add thumbnails to folder /thumbnails/</div>';
+      return;
+    }
+    let itemsHtml = '';
+    // duplicate 3 times for seamless infinite loop appearance
+    for (let i = 0; i < 3; i++) {
+      thumbs.forEach(thumb => {
+        itemsHtml += `<div class="thumb-card"><img src="thumbnails/${thumb}" alt="thumbnail" onerror="this.src='https://placehold.co/280x180/222/e67e22?text=thumb'"></div>`;
+      });
+    }
+    scrollContainer.innerHTML = itemsHtml;
+
+    // auto-scroll animation using the track scroll position
+    let autoScrollPaused = false;
+    let autoScrollId;
+
+    function startAutoScroll() {
+      if (autoScrollId) cancelAnimationFrame(autoScrollId);
+      autoScrollPaused = false;
+
+      function step() {
+        if (!autoScrollPaused && !isDown) {
+          track.scrollLeft += 0.4;
+          const maxScroll = scrollContainer.scrollWidth / 3;
+          if (track.scrollLeft >= maxScroll) {
+            track.scrollLeft -= maxScroll;
+          }
+        }
+        autoScrollId = requestAnimationFrame(step);
+      }
+      autoScrollId = requestAnimationFrame(step);
+    }
+    startAutoScroll();
+
+    track.addEventListener('mouseenter', () => { autoScrollPaused = true; });
+    track.addEventListener('mouseleave', () => { autoScrollPaused = false; });
+
+    // drag to scroll manually
+    track.addEventListener('mousedown', (e) => {
+      autoScrollPaused = true;
+      isDown = true;
+      startX = e.pageX - track.offsetLeft;
+      scrollLeftVal = track.scrollLeft;
+      track.style.cursor = 'grabbing';
+    });
+    window.addEventListener('mouseup', () => {
+      if(isDown) {
+        isDown = false;
+        track.style.cursor = 'grab';
+        autoScrollPaused = false;
+      }
+    });
+    track.addEventListener('mousemove', (e) => {
+      if(!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - track.offsetLeft;
+      const walk = (x - startX) * 1.5;
+      track.scrollLeft = scrollLeftVal - walk;
+    });
+    track.style.cursor = 'grab';
+  }
+
+  // function to fetch youtube thumbnail via video id
+  function getYoutubeThumb(videoId) {
+    return `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+  }
+
+  function buildVideoGrid(container, idsArray, type) {
+    if(!container) return;
+    if(!idsArray.length) { container.innerHTML = '<p style="opacity:0.6">No videos added. Please edit data.json</p>'; return; }
+    let html = '';
+    idsArray.forEach(id => {
+      html += `
+        <div class="video-card" data-video-id="${id}">
+          <div class="thumbnail-wrapper">
+            <img src="${getYoutubeThumb(id)}" alt="video thumbnail" loading="lazy">
+            <div class="play-icon"><i class="fas fa-play-circle"></i></div>
+          </div>
+          <div class="video-title">Watch ${type === 'long' ? 'Long Form' : 'Short'} Edit</div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+    // attach click handlers
+    document.querySelectorAll(`#${container.id} .video-card`).forEach(card => {
+      card.addEventListener('click', (e) => {
+        const vid = card.dataset.videoId;
+        const isPlaceholder = !vid || vid.startsWith('VIDEO_ID_');
+        if (!isPlaceholder) {
+          openModal(vid);
+        } else {
+          alert("Replace placeholder video IDs in data.json with real YouTube IDs.");
+        }
+      });
+    });
+  }
+
+  const modal = document.getElementById('videoModal');
+  const modalIframe = document.getElementById('modalIframe');
+  function openModal(videoId) {
+    modal.style.display = 'flex';
+    modalIframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+  }
+  function closeModal() {
+    modal.style.display = 'none';
+    modalIframe.src = '';
+  }
+  document.querySelector('.close-modal').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && modal.style.display === 'flex') closeModal(); });
+
+  // final build all sections after data ready
+  function buildAll() {
+    buildThumbnails();
+    buildVideoGrid(longGrid, videoData.longForm || [], 'long');
+    buildVideoGrid(shortGrid, videoData.shortForm || [], 'short');
+    initGSAPAnimations();
+  }
+
+  function initGSAPAnimations() {
+    gsap.registerPlugin(ScrollTrigger);
+
+    // hero entrance timeline
+    const heroTl = gsap.timeline();
+    heroTl.from(".hero-left h1", { y: 60, opacity: 0, duration: 0.8, ease: "power3.out" })
+      .from(".hero-tagline", { y: 30, opacity: 0, duration: 0.6 }, "-=0.4")
+      .from(".hero-bio", { y: 20, opacity: 0, duration: 0.6 }, "-=0.3")
+      .from(".stats-row", { scale: 0.9, opacity: 0, duration: 0.5 }, "-=0.2")
+      .from(".btn-group", { y: 20, opacity: 0, duration: 0.5 }, "-=0.2")
+      .from(".hero-profile", { x: 80, opacity: 0, duration: 0.7 }, "-=0.7");
+
+    // fade-up with scrolltrigger
+    const fadeElements = document.querySelectorAll('.fade-up');
+    fadeElements.forEach(el => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 85%",
+        onEnter: () => el.classList.add('appear'),
+        once: true
+      });
+    });
+    // additional about items fade
+    gsap.from(".about-grid", { opacity: 0, y: 40, duration: 0.8, scrollTrigger: { trigger: "#about", start: "top 80%" } });
+    gsap.from(".workflow-strip", { opacity: 0, scale: 0.95, duration: 0.8, scrollTrigger: { trigger: "#about", start: "top 70%" } });
+    gsap.from(".contact-form, .contact-info", { opacity: 0, y: 35, stagger: 0.2, duration: 0.8, scrollTrigger: { trigger: "#contact", start: "top 75%" } });
+  }
+
+  // CUSTOM CURSOR
+  const cursorDot = document.querySelector('.cursor-dot');
+  const cursorRing = document.querySelector('.cursor-ring');
+  if (cursorDot && cursorRing && window.matchMedia("(min-width: 769px)").matches) {
+    document.addEventListener('mousemove', (e) => {
+      gsap.to(cursorDot, { x: e.clientX, y: e.clientY, duration: 0.05 });
+      gsap.to(cursorRing, { x: e.clientX, y: e.clientY, duration: 0.2 });
+    });
+    const hoverables = document.querySelectorAll('a, button, .btn, .video-card, .thumb-card');
+    hoverables.forEach(el => {
+      el.addEventListener('mouseenter', () => { cursorRing.style.transform = `translate(-50%, -50%) scale(1.6)`; cursorRing.style.borderColor = "#e67e22"; });
+      el.addEventListener('mouseleave', () => { cursorRing.style.transform = `translate(-50%, -50%) scale(1)`; cursorRing.style.borderColor = "rgba(230,126,34,0.6)"; });
+    });
+  }
+
+</script>
+</body>
+</html>
